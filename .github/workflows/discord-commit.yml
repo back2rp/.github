@@ -35,6 +35,13 @@ jobs:
         run: |
           set -euo pipefail
 
+          if [ -z "${WEBHOOK_URL}" ]; then
+            echo "::error::DISCORD_COMMIT_WEBHOOK is empty or unavailable to this repository."
+            echo "Set an org Actions secret named DISCORD_COMMIT_WEBHOOK and include this repo in its scope,"
+            echo "or add the same-named secret under this repository's Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
           COMMIT_COUNT="$(jq -n --argjson event "$EVENT_JSON" '($event.commits // []) | length')"
           if [ "$COMMIT_COUNT" -eq 0 ]; then
             echo "No commits in push payload; skipping Discord notification."
